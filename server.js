@@ -73,15 +73,15 @@ const MODEL_MAPPING = {
   'gpt-4-turbo': 'nvidia/nemotron-3.5-super-vl-120b-a12b',
   'claude-3-opus': 'google/diffusiongemma-26b-a4b-it',
   'claude-3-sonnet': 'openai/gpt-oss-20b',
-  'gemini-pro': 'nvidia/llama-3.1-nemotron-70b-instruct',
+  'gemini-pro': 'nvidia/llama-3.1-nemotron-70b-instruct', 
   'gemini-turbo': 'nvidia/llama3-chatqa-1.5-70b',
   'gpt-3.5o': 'nvidia/nemotron-3.5-lightning-30b-a3b',
   'gpt-4-flash': 'deepseek-ai/deepseek-v4.1-flash',
   'gpt-4o': 'stepfun-ai/step-5-preview',
-  'mistral': 'mistralai/mistral-large-2-instruct',
+  'mistral': 'mistralai/mistral-large-2-instruct', 
   'mistral-turbo': 'nv-mistralai/mistral-nemo-12b-instruct',
-  'mistral-pro': 'mistralai/mistral-7b-instruct-v0.3',
-  'mistral-fast': 'nvidia/mistral-nemo-minitron-8b-8k-instruct',
+  'mistral-pro': 'mistralai/mistral-7b-instruct-v0.3', 
+  'mistral-fast': 'nvidia/mistral-nemo-minitron-8b-8k-instruct', 
   'google-light': 'google/gemma-4-31b-it',
   'google-lightest': 'meta/muse-glimmer-30b',
   'google-lighter': 'poolside/laguna-xs-2.1',
@@ -218,7 +218,7 @@ async function sendDiscordAlert(invalidModels) {
 
   const embed = {
     title: '⚠️ NIM Proxy: Model Validation Failed',
-        description: `${invalidModels.length} model(s) failed validation. Check NIM catalog for deprecations.`,
+    description: `${invalidModels.length} model(s) failed validation. Check NIM catalog for deprecations.`,
     color: 0xff4444,
     timestamp: new Date().toISOString(),
     fields: invalidModels.map(m => ({
@@ -251,32 +251,6 @@ function safeWrite(res, data) {
     console.warn('[STREAM] Write failed:', err.message);
   }
   return false;
-}
-
-// Convert Axios errors into log-safe data. Axios stream responses can contain
-// circular socket/parser references, so never JSON.stringify them directly.
-function getSafeAxiosErrorDetails(err) {
-  const data = err?.response?.data;
-  let responseData = null;
-
-  if (data !== undefined && data !== null) {
-    if (typeof data.pipe === 'function') {
-      responseData = '[Upstream response is a stream; omitted from log]';
-    } else {
-      try {
-        responseData = typeof data === 'string' ? data : JSON.stringify(data);
-      } catch {
-        responseData = '[Unserializable upstream response omitted]';
-      }
-    }
-  }
-
-  return {
-    message: err?.message || 'Unknown error',
-    code: err?.code || null,
-    status: err?.response?.status || null,
-    responseData
-  };
 }
 
 // ─── Helper: Fallback Chain ──────────────────────────────────────────────
@@ -338,9 +312,8 @@ async function callWithFallback(baseRequest, models, enableThinking, clientReaso
         err.response?.data?.error?.message || err.message
       );
       if (DEBUG_MODE) {
-        // Avoid logging full RP prompts and avoid serializing Axios streams.
-        console.log(`[DEBUG] Request for ${model} contained fields:`, Object.keys(fullRequest));
-        console.log('[DEBUG] Safe upstream error details:', getSafeAxiosErrorDetails(err));
+        console.log(`[DEBUG] Full request body sent to ${model}:`, JSON.stringify(fullRequest));
+        console.log(`[DEBUG] Full upstream error response:`, JSON.stringify(err.response?.data || null));
       }
 
       // Same key for every attempt: a 401 means every remaining model would fail identically.
@@ -437,7 +410,8 @@ app.get('/v1/models', async (req, res) => {
       backend,
       available: availableModels.has(backend)
     }));
-        res.json({
+
+    res.json({
       object: 'list',
       data,
       live_check: {
@@ -657,7 +631,7 @@ app.post('/v1/chat/completions', async (req, res) => {
 
           if (SHOW_REASONING && !inlineReasoning && flushedDelta.reasoning) {
             finalChunk.choices[0].delta.reasoning = flushedDelta.reasoning;
-                        finalChunk.choices[0].delta.reasoning_content = flushedDelta.reasoning;
+            finalChunk.choices[0].delta.reasoning_content = flushedDelta.reasoning;
           }
 
           if (Object.keys(finalChunk.choices[0].delta).length > 0) {
@@ -764,7 +738,7 @@ app.post('/v1/chat/completions', async (req, res) => {
     }
   } catch (error) {
     console.error('[PROXY] Fatal error:', error.message);
-    console.error('[PROXY] Safe NIM error details:', getSafeAxiosErrorDetails(error));
+    console.error('[PROXY] NIM response:', error.response?.data);
 
     if (!res.headersSent) {
       // Express only sets Content-Type if unset; force JSON in case the
