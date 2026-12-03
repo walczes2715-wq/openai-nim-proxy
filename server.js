@@ -217,7 +217,8 @@ async function sendDiscordAlert(invalidModels) {
   if (!DISCORD_WEBHOOK_URL) return;
 
   const embed = {
-    title: '⚠️ NIM Proxy: Model Validation Failed',    description: `${invalidModels.length} model(s) failed validation. Check NIM catalog for deprecations.`,
+    title: '⚠️ NIM Proxy: Model Validation Failed',
+        description: `${invalidModels.length} model(s) failed validation. Check NIM catalog for deprecations.`,
     color: 0xff4444,
     timestamp: new Date().toISOString(),
     fields: invalidModels.map(m => ({
@@ -435,7 +436,8 @@ app.get('/v1/models', async (req, res) => {
       owned_by: 'nim-proxy',
       backend,
       available: availableModels.has(backend)
-    }));    res.json({
+    }));
+        res.json({
       object: 'list',
       data,
       live_check: {
@@ -654,7 +656,8 @@ app.post('/v1/chat/completions', async (req, res) => {
           if (clientContent) finalChunk.choices[0].delta.content = clientContent;
 
           if (SHOW_REASONING && !inlineReasoning && flushedDelta.reasoning) {
-            finalChunk.choices[0].delta.reasoning = flushedDelta.reasoning;            finalChunk.choices[0].delta.reasoning_content = flushedDelta.reasoning;
+            finalChunk.choices[0].delta.reasoning = flushedDelta.reasoning;
+                        finalChunk.choices[0].delta.reasoning_content = flushedDelta.reasoning;
           }
 
           if (Object.keys(finalChunk.choices[0].delta).length > 0) {
